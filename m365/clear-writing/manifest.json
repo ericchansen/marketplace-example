@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.31",
+  "version": "0.1.0",
+  "id": "ef1af471-04a8-5ae1-9c2c-7634873f36cf",
+  "developer": {
+    "name": "marketplace-example contributors",
+    "websiteUrl": "https://github.com/ericchansen/marketplace-example",
+    "privacyUrl": "https://github.com/ericchansen/marketplace-example#privacy-and-terms",
+    "termsOfUseUrl": "https://github.com/ericchansen/marketplace-example#privacy-and-terms"
+  },
+  "name": { "short": "Clear writing example", "full": "Clear writing plugin example" },
+  "description": {
+    "short": "Rewrite supplied text without adding facts.",
+    "full": "A connector-free example of the same Agent Skill packaged for GitHub Copilot and Microsoft 365 Copilot. Works only with text supplied in the conversation."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#FFFFFF",
+  "validDomains": [],
+  "agentSkills": [{ "folder": "skills/clear-writing" }]
+}

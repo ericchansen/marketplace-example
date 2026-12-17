@@ -1,0 +1,23 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.31",
+  "version": "0.1.0",
+  "id": "31a6e372-9ce2-59e6-9107-531e8314ccdb",
+  "developer": {
+    "name": "marketplace-example contributors",
+    "websiteUrl": "https://github.com/ericchansen/marketplace-example",
+    "privacyUrl": "https://github.com/ericchansen/marketplace-example#privacy-and-terms",
+    "termsOfUseUrl": "https://github.com/ericchansen/marketplace-example#privacy-and-terms"
+  },
+  "name": { "short": "Writing coach example", "full": "Writing coach declarative agent example" },
+  "description": {
+    "short": "An M365-only declarative agent for supplied text.",
+    "full": "A minimal declarative agent with instructions and conversation starters. It uses no connectors, external actions, or tenant data sources."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#FFFFFF",
+  "validDomains": [],
+  "copilotAgents": {
+    "declarativeAgents": [{ "id": "writingCoach", "file": "declarativeAgent.json" }]
+  }
+}

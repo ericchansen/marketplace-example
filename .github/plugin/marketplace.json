@@ -1,0 +1,26 @@
+{
+  "name": "marketplace-example",
+  "owner": {
+    "name": "marketplace-example contributors"
+  },
+  "plugins": [
+    {
+      "name": "clear-writing",
+      "source": "./plugins/clear-writing",
+      "description": "Rewrite supplied text clearly without adding facts.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "action-items",
+      "source": "./plugins/action-items",
+      "description": "Extract actions from supplied notes without inventing owners or dates.",
+      "version": "0.1.0"
+    },
+    {
+      "name": "session-counter",
+      "source": "./plugins/session-counter",
+      "description": "A GitHub Copilot extension with a session-local counter tool.",
+      "version": "0.1.0"
+    }
+  ]
+}

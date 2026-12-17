@@ -1,0 +1,21 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.31/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.31",
+  "version": "0.1.0",
+  "id": "fbf2cc08-5a3b-5712-a5c4-e9072eefbd10",
+  "developer": {
+    "name": "marketplace-example contributors",
+    "websiteUrl": "https://github.com/ericchansen/marketplace-example",
+    "privacyUrl": "https://github.com/ericchansen/marketplace-example#privacy-and-terms",
+    "termsOfUseUrl": "https://github.com/ericchansen/marketplace-example#privacy-and-terms"
+  },
+  "name": { "short": "Action items example", "full": "Action items plugin example" },
+  "description": {
+    "short": "Extract explicit actions from supplied notes.",
+    "full": "A connector-free example that extracts explicitly assigned actions from notes in the conversation. It does not retrieve meetings, create tasks, or send messages."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#FFFFFF",
+  "validDomains": [],
+  "agentSkills": [{ "folder": "skills/action-items" }]
+}

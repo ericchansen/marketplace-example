@@ -1,0 +1,67 @@
+name: Packages and mock promotion
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: npx --yes editorconfig-checker@6.2.0
+        if: runner.os == 'Linux'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EC_VERSION: v4.0.1
+      - run: python -m unittest discover -s tests
+      - run: node --test
+      - run: python scripts/build.py
+      - run: python scripts/validate.py
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: m365-packages
+          path: build/
+          if-no-files-found: error
+
+  mock-promotion:
+    name: SIMULATION ONLY - personal then catalog
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: m365-packages
+          path: build/
+      - name: Inspect artifacts and simulate promotion (no M365 calls)
+        run: |
+          python scripts/mock_release.py > simulation.json
+          cat simulation.json
+          {
+            echo '## Simulation only - nothing deployed'
+            echo 'Personal installation: simulated. Runtime verification: not performed.'
+            echo 'Organization catalog: illustrative only; not submitted or approved.'
+            echo '```json'
+            cat simulation.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

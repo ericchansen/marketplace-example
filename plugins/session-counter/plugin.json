@@ -1,0 +1,7 @@
+{
+  "name": "session-counter",
+  "version": "0.1.0",
+  "description": "A GitHub Copilot extension with a session-local counter tool.",
+  "license": "MIT",
+  "extensions": ".github/extensions/"
+}

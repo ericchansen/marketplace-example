@@ -4,6 +4,9 @@ One source repository, shared skills, and separate native packages for GitHub
 Copilot and Microsoft 365 Copilot. This is a small MIT-licensed teaching example,
 not a universal plugin converter or a production deployment service.
 
+[Read the interactive comparison](https://ericchansen.github.io/marketplace-example/)
+for package shapes, requirements, build paths, and distribution boundaries.
+
 | Example | GitHub Copilot | M365 Copilot | Runtime status |
 | --- | --- | --- | --- |
 | clear-writing | Agent Skills plugin | Skills-only app package | Not yet verified |
@@ -127,6 +130,22 @@ warranty. It operates no backend and adds no telemetry. Scripts run locally or
 in your GitHub Actions runner. Content given to Copilot remains subject to your
 host's data handling, licensing, and tenant policies. These example notices are
 not production legal advice.
+
+## Static comparison website
+
+The public [comparison site](https://ericchansen.github.io/marketplace-example/)
+is plain HTML, CSS and JavaScript in `docs/index.html`, with no framework,
+external dependencies, backend or telemetry. Open that file locally to preview.
+The source links pin the example revision so they remain usable while PR #1
+is unmerged.
+
+GitHub Pages publishes the `/docs` folder from `feat/cross-host-examples`
+using native branch publishing; no custom deployment workflow is needed.
+Pushes to that source branch republish the website, not the plugins.
+Keep the publishing branch until Pages is deliberately pointed at a replacement
+branch containing `docs/`. After the PR is merged, a maintainer can change the
+Pages source to `main` and refresh the pinned example links.
+See [GitHub's publishing-source instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 ## Specifications
 

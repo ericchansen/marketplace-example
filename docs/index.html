@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Compare GitHub Copilot CLI and Microsoft 365 Copilot plugins: shared skills, native package shapes, build paths, installation, and governance.">
+<title>M365 and GitHub Copilot plugin comparison</title>
+<style>
+:root{font-family:Segoe UI,Arial,sans-serif;color:#18232d;background:#fff;line-height:1.55;font-size:16px}
+*{box-sizing:border-box}body{margin:0}main{max-width:1180px;margin:auto;padding:44px 32px 64px}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.12;letter-spacing:-1.6px;max-width:900px;margin:12px 0 20px;font-weight:650}
+h2{font-size:24px;letter-spacing:-.4px;margin:0 0 12px}h3{font-size:19px;margin:0 0 8px}p{margin:10px 0 18px;max-width:950px}
+.lede{font-size:20px;max-width:860px;color:#42505d}.date,.muted{color:#596672;font-size:14px}a{color:#005fb8;text-underline-offset:3px}
+nav{display:flex;gap:26px;border-bottom:1px solid #dfe4e8;margin:30px 0 24px;overflow:auto}
+button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:0}
+nav button{padding:10px 0;white-space:nowrap;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{color:#005fb8;border-bottom-color:#005fb8;font-weight:650}
+button:focus-visible,a:focus-visible{outline:3px solid #005fb8;outline-offset:4px}
+.choices{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+.choices button{padding:7px 14px;border:1px solid #cbd3da;border-radius:20px}
+.choices button[aria-pressed=true]{background:#005fb8;color:#fff;border-color:#005fb8}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:20px}.pair article{min-width:0}
+.host{font-size:13px;font-weight:650;color:#005fb8;letter-spacing:.03em;margin-bottom:8px}
+pre{background:#f5f7f9;padding:20px;overflow:auto;font:13px/1.65 Consolas,monospace;border-radius:5px;margin:14px 0;tab-size:2}
+code{font: .9em Consolas,monospace}p code,td code{background:#f1f3f5;padding:1px 4px}
+.insight{font-size:19px;font-weight:600;max-width:980px;margin-top:24px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:15px;margin:20px 0}
+th,td{border-bottom:1px solid #dfe4e8;padding:14px 12px;vertical-align:top}th{font-weight:650}th:first-child{width:21%}
+.table-wrap{overflow:auto}td p{margin:0}.flow{font-size:18px;line-height:1.8}
+.rule{margin:30px 0;border:0;border-top:1px solid #dfe4e8}
+footer{margin-top:36px;font-size:13px;color:#596672}footer p{margin:7px 0}
+[hidden]{display:none!important}.links{font-size:14px}strong{font-weight:650}
+li{margin:8px 0}article ol{padding-left:22px}p,li,a{overflow-wrap:anywhere}
+@media(max-width:720px){main{padding:24px 18px}.pair{grid-template-columns:1fr;gap:20px}nav{gap:20px}th,td{min-width:170px;padding:12px 8px}h1{letter-spacing:-.8px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .12s,color .12s}}
+</style>
+</head>
+<body>
+<main>
+<div class="date">Source check: December 17, 2026</div>
+<h1>Share the skills.<br>Not the plugin package.</h1>
+<p class="lede">One source repository can serve both hosts. Keep the skill content canonical; give each host its own manifest, optional capabilities, and distribution route.</p>
+<p class="muted">Scope: Microsoft 365 / Cowork plugin packages versus GitHub Copilot CLI plugins. Other GitHub and M365 surfaces can support different components. <a href="https://docs.github.com/en/copilot/reference/plugin-and-marketplace-reference">GitHub surface guidance</a> · <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development">M365 / Cowork guidance</a></p>
+<p class="links"><a href="https://github.com/ericchansen/marketplace-example/pull/1">Example source and open PR</a> · <a href="https://github.com/ericchansen/marketplace-example/blob/5b24048512c1378c86757c3dff0d8823cd669e16/README.md">Complete example instructions</a></p>
+<noscript><p>This comparison uses JavaScript for tabs and examples. Read the <a href="https://github.com/ericchansen/marketplace-example/blob/5b24048512c1378c86757c3dff0d8823cd669e16/README.md">repository guide</a> for the static build and installation instructions.</p></noscript>
+
+<nav role="tablist" aria-label="Comparison views">
+<button id="tab-shape" role="tab" aria-selected="true" aria-controls="shape" tabindex="0">Package shape</button>
+<button id="tab-requirements" role="tab" aria-selected="false" aria-controls="requirements" tabindex="-1">Requirements</button>
+<button id="tab-howto" role="tab" aria-selected="false" aria-controls="howto" tabindex="-1">Build for both</button>
+<button id="tab-distribution" role="tab" aria-selected="false" aria-controls="distribution" tabindex="-1">Distribution</button>
+</nav>
+
+<section id="shape" role="tabpanel" aria-labelledby="tab-shape" tabindex="0">
+<h2>Start with the same skill. Add only what the host supports.</h2>
+<div class="choices" role="group" aria-label="Select a component to compare">
+<button data-example="skill" aria-pressed="true">Shared skill</button>
+<button data-example="mcp" aria-pressed="false">MCP connector</button>
+<button data-example="agent" aria-pressed="false">Agent</button>
+<button data-example="extension" aria-pressed="false">Executable extension</button>
+</div>
+<p id="scenario"></p>
+<div class="pair">
+<article><div class="host">GITHUB COPILOT CLI</div><h3 id="gh-title"></h3><pre id="gh-code"></pre><p id="gh-note"></p></article>
+<article><div class="host">MICROSOFT 365</div><h3 id="ms-title"></h3><pre id="ms-code"></pre><p id="ms-note"></p></article>
+</div>
+<p class="insight" id="takeaway" aria-live="polite"></p>
+<p class="links" id="scenario-sources"></p>
+<details>
+<summary>See the shared SKILL.md content</summary>
+<pre>---
+name: clear-writing
+description: Rewrite supplied text clearly without adding facts.
+---
+Preserve facts, numbers, obligations, and uncertainty.
+Return a proposed revision. Do not invent missing context.</pre>
+<p>The instruction file can be identical. Access to files, tools, scripts, or workplace data is still a host/runtime question, not something the skill format grants. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development">Skill format and loading</a></p>
+</details>
+</section>
+
+<section id="requirements" role="tabpanel" aria-labelledby="tab-requirements" tabindex="0" hidden>
+<h2>The M365 wrapper carries more product and governance metadata.</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Requirement</th><th>GitHub Copilot CLI</th><th>M365 / Cowork</th></tr></thead>
+<tbody>
+<tr><th>Manifest</th><td>Agent Plugins 1.0: root <code>plugin.json</code>; <code>$schema</code> and <code>name</code> required. CLI also recognizes 1.1 and a separate legacy format. <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#pluginjson">Spec</a></td><td>Microsoft 365 app <code>manifest.json</code>: app GUID, schema/package versions, names/descriptions, developer URLs, icons and capability declarations. Not a renamed <code>plugin.json</code>. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#step-4-create-the-manifest">Spec</a></td></tr>
+<tr><th>Delivery unit</th><td>A plugin directory from a local path, Git repository, subdirectory, or marketplace catalog. <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#plugin-specification-for-install-command">Install sources</a></td><td>A ZIP with manifest and resources at the ZIP root, not inside an extra enclosing directory. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#step-6-package">Package</a></td></tr>
+<tr><th>Shared skill</th><td><code>skills/&lt;name&gt;/SKILL.md</code> discovered by convention in Agent Plugins. <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#components">Components</a></td><td>Same Agent Skills format; register folders in <code>agentSkills[]</code>. Required frontmatter: <code>name</code> and <code>description</code>; name must match the folder. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development">Skill rules</a></td></tr>
+<tr><th>Skill limits</th><td>Do not assume the M365 upload limits are universal Agent Skills limits. Verify the target GitHub surface. <a href="https://docs.github.com/en/copilot/reference/plugin-and-marketplace-reference">Surface scope</a></td><td>Per skill: up to 20 companion files, 5 MB each, 10 MB combined. Safe relative paths; no traversal, hidden files, or backslashes. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#companion-file-limits">Limits</a></td></tr>
+<tr><th>Branding &amp; legal</th><td>No mandatory icon or privacy/terms fields in Agent Plugins 1.0; optional metadata includes author, homepage and license. <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#agent-plugins-10-manifest-fields">Fields</a></td><td>Developer website, privacy and terms URLs; 192 x 192 color PNG and 32 x 32 outline PNG. Store submission has additional publication requirements. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#step-5-add-icons">Icons and manifest</a></td></tr>
+<tr><th>MCP</th><td>Root <code>mcp.json</code> for Agent Plugins; CLI supports stdio, Streamable HTTP and SSE configurations. <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#components">Transports</a></td><td><code>agentConnectors[]</code> points at a remote HTTPS Streamable HTTP endpoint. Auth, registration and tenant consent are separate. No bundled stdio process equivalent. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#step-3-add-a-connector-optional">Connectors</a></td></tr>
+<tr><th>Host-only extras</th><td>CLI custom agents, hooks, commands, rules, LSP; experimental Node.js extensions can add tools/commands. <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#components">Components</a> · <a href="https://docs.github.com/en/copilot/tutorials/create-an-extension">Extensions</a></td><td>Declarative agents use a separate JSON manifest referenced by the M365 app. They are not GitHub <code>.agent.md</code> files; packaging does not imply every component runs in Cowork. <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/declarative-agent-manifest-1.9">DA schema</a> · <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development">Host limits</a></td></tr>
+<tr><th>Permissions &amp; runtime</th><td>Extensions execute on the user's computer with their privileges. Managed policy can control plugins. <a href="https://docs.github.com/en/copilot/tutorials/create-an-extension">Execution warning</a> · <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference">Policy</a></td><td>Cowork users require an M365 Copilot license. MCP registration/server-linked plugins require admin consent; organization-wide sharing requires approval. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#prerequisites">Prerequisites</a></td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Version trap:</strong> the current Cowork guide mixes app-manifest examples at 1.28 with WIQD-generated 1.29. Our examples target 1.31. Connector requirements differ by version; validate the selected schema and the actual service upload. Declarative-agent <code>v1.9</code> is a different schema/version axis, not the app-package version. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development">Version notes</a> · <a href="https://github.com/ericchansen/marketplace-example/pull/1">Our package source</a> · <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/declarative-agent-manifest-1.9">DA version</a></p>
+</section>
+
+<section id="howto" role="tabpanel" aria-labelledby="tab-howto" tabindex="0" hidden>
+<h2>One checkout. Two native build and test paths.</h2>
+<p>Start with Git, Python 3.13+ and Node.js 24+. The example source is in <a href="https://github.com/ericchansen/marketplace-example/pull/1">open PR #1</a>, not the default branch. The commands below check out the example revision; they do not merge or publish anything.</p>
+<pre>git clone https://github.com/ericchansen/marketplace-example.git
+cd marketplace-example
+git checkout 5b24048512c1378c86757c3dff0d8823cd669e16</pre>
+<div class="pair">
+<article>
+<div class="host">GITHUB COPILOT CLI</div>
+<h3>Load the plugin directory</h3>
+<ol>
+<li>Read the <a href="https://github.com/ericchansen/marketplace-example/blob/5b24048512c1378c86757c3dff0d8823cd669e16/plugins/clear-writing/plugin.json">complete plugin.json</a> and <a href="https://github.com/ericchansen/marketplace-example/blob/5b24048512c1378c86757c3dff0d8823cd669e16/plugins/clear-writing/skills/clear-writing/SKILL.md">canonical skill</a>. Skills-only examples need no MCP service.</li>
+<li>Start a new CLI session with the absolute path to the skill plugin. Replace the placeholder with your checkout path; use native path separators on your OS.</li>
+</ol>
+<pre>copilot --plugin-dir "&lt;absolute-checkout&gt;\plugins\clear-writing"</pre>
+<p>Ask: <code>Simplify: The rollout must not proceed unless both checks pass.</code> Check that the result preserves the negation and requires both checks. A successful load alone does not prove instruction adherence.</p>
+<p>The <a href="https://github.com/ericchansen/marketplace-example/tree/5b24048512c1378c86757c3dff0d8823cd669e16/plugins/action-items">action-items plugin</a> follows the same path. The <a href="https://github.com/ericchansen/marketplace-example/tree/5b24048512c1378c86757c3dff0d8823cd669e16/plugins/session-counter">session-counter extension</a> additionally needs <code>--experimental</code> and the host's normal trust/permission approval. Review its executable source first.</p>
+<p><strong>After the examples reach the default branch</strong>, use the repository catalog instead of local loading:</p>
+<pre>copilot plugin marketplace add ericchansen/marketplace-example
+copilot plugin install clear-writing@marketplace-example</pre>
+<p class="links"><a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference">CLI installation and policy reference</a> · <a href="https://docs.github.com/en/copilot/tutorials/create-an-extension">Extension execution and trust</a></p>
+</article>
+<article>
+<div class="host">MICROSOFT 365</div>
+<h3>Build the app ZIP, then qualify it</h3>
+<ol>
+<li>Inspect the <a href="https://github.com/ericchansen/marketplace-example/blob/5b24048512c1378c86757c3dff0d8823cd669e16/m365/clear-writing/manifest.json">complete M365 wrapper</a>. For your own app, assign your own stable identity and publisher/legal metadata; do not update the sample's app identity.</li>
+<li>Run the repository build and checks from the checkout root. Commands use repository-relative paths.</li>
+</ol>
+<pre>python -m pip install -r requirements-dev.txt
+python -m unittest discover -s tests
+node --test
+python scripts/build.py
+python scripts/validate.py</pre>
+<p>Inspect <code>build/</code> for ZIPs and <code>build-info.json</code> provenance. Each ZIP has its app manifest, generated icons and required resources at its root. The build copies the canonical skill files; it excludes GitHub-only extension code. <a href="https://github.com/ericchansen/marketplace-example/blob/5b24048512c1378c86757c3dff0d8823cd669e16/scripts/build.py">Build source</a></p>
+<p><strong>Before real use:</strong> perform the supported package/upload validation, then an explicitly authorized personal test in a licensed, permitted tenant. Verify the skill with supplied text in the actual target host. Schema checks alone do not prove upload acceptance or runtime support. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#step-3-validate-as-you-build">Validation guidance</a></p>
+<p>For a new managed development project, follow the <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#build-a-plugin-with-wiqd">WIQD create, validate, provision, package and share procedure</a>. This repository builds plain app ZIPs; it is not a provisioned WIQD project. Do not assume WIQD lifecycle commands work unchanged here.</p>
+<p class="links"><a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development">Supported upload and sharing routes</a> · <a href="https://github.com/ericchansen/marketplace-example/tree/5b24048512c1378c86757c3dff0d8823cd669e16/m365/writing-coach">Full M365-only agent example</a></p>
+</article>
+</div>
+<p class="insight">Build success is not deployment. Deployment is not approval. Approval is not runtime verification.</p>
+</section>
+
+<section id="distribution" role="tabpanel" aria-labelledby="tab-distribution" tabindex="0" hidden>
+<h2>A GitHub marketplace is not an M365 app registry.</h2>
+<div class="pair">
+<article><div class="host">GITHUB COPILOT CLI</div><p class="flow">Repository catalog<br>&rarr; add marketplace<br>&rarr; install plugin<br>&rarr; enable in a compatible host</p><p><code>marketplace.json</code> lists plugins and their sources. The user can also install directly from a repository or local directory. <a href="https://docs.github.com/en/copilot/reference/plugin-and-marketplace-reference#marketplace-catalog">Catalog reference</a></p></article>
+<article><div class="host">MICROSOFT 365</div><p class="flow">Build app ZIP<br>&rarr; personal testing / targeted sharing<br>&rarr; tenant catalog + admin governance<br>or public store via Partner Center</p><p>These are distinct routes, not automatic promotion stages. Sharing, discoverability, approval, installation and connector sign-in are separate actions. A public GitHub repo does not publish an M365 listing. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#build-vs-publish">Publication boundary</a></p></article>
+</div>
+<hr class="rule">
+<h2>How the example applies this</h2>
+<pre>marketplace-example/
+  plugins/
+    clear-writing/skills/clear-writing/SKILL.md   &lt;-- canonical
+    clear-writing/plugin.json                   &lt;-- GitHub wrapper
+    action-items/...                            &lt;-- second shared skill
+    session-counter/...                         &lt;-- GitHub CLI extension only
+  m365/
+    clear-writing/manifest.json                 &lt;-- M365 wrapper
+    action-items/manifest.json
+    writing-coach/declarativeAgent.json          &lt;-- M365 agent only
+  scripts/build.py                              &lt;-- assembles native ZIPs</pre>
+<p><strong>Recommendation:</strong> keep one repo per product, not one repo per host. Share the skill files, not a fictional universal manifest. The build copies canonical skill bytes into each M365 ZIP; the exclusive examples remain explicitly host-specific. <a href="https://github.com/ericchansen/marketplace-example/tree/5b24048512c1378c86757c3dff0d8823cd669e16">Complete example source</a></p>
+<p><strong>Boundary:</strong> no new MCP hosting. Start with skills-only packages. A future connector must use an existing authorized service and still satisfy M365 transport, auth and consent requirements. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#connector-requirements">Connector requirements</a></p>
+<p><strong>GitHub permissions:</strong> local plugin and extension trust is separate from authentication to any remote service. A skill does not grant tool permissions, and a public catalog does not bypass managed-host policy. <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference">CLI policy and components</a></p>
+<p><strong>M365 permissions:</strong> sharing with specific people, organization-wide approval, catalog discovery, user installation and connector sign-in are separate. Direct sharing does not mean public-store listing; admin consent for MCP registration is not replaced by sharing a ZIP. <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#build-vs-publish">Sharing and publication boundaries</a></p>
+<p><strong>What CI proves:</strong> package assembly, schema/local checks and explicitly mocked promotion. It does not prove installation, model behavior, registry approval or connector access. These examples have not been runtime-verified in M365; GitHub extension host registration is also unverified. Publishing this static website does not deploy any plugin. <a href="https://github.com/ericchansen/marketplace-example/pull/1">Implementation and verification scope</a></p>
+</section>
+<footer>
+<p>Package-shape snippets are structural teaching examples, not deployable packages. The shared-skill M365 manifest follows the example's 1.31 wrapper; other snippets are deliberately abbreviated. Use the linked complete source and qualify the resulting package in its target host.</p>
+<p>This static, MIT-licensed teaching site has no backend, external scripts or telemetry. <a href="https://github.com/ericchansen/marketplace-example/pull/1/files">Website source</a> · <a href="https://github.com/ericchansen/marketplace-example/blob/5b24048512c1378c86757c3dff0d8823cd669e16/LICENSE">License</a></p>
+<p>Primary references: <a href="https://docs.github.com/en/copilot/reference/plugin-and-marketplace-reference">GitHub shared format</a> · <a href="https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference">CLI requirements</a> · <a href="https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development">M365 / Cowork package</a> · <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/declarative-agent-manifest-1.9">M365 declarative agents</a></p>
+</footer>
+</main>
+<script>
+const examples = {
+skill: {
+scenario: 'The portable core is the Agent Skills file and its compatible companion resources. The wrappers are different.',
+ghTitle: 'Directory + plugin.json',
+ghCode: `clear-writing/
+  plugin.json
+  skills/
+    clear-writing/
+      SKILL.md
+
+// plugin.json
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "clear-writing",
+  "version": "0.1.0"
+}`,
+ghNote: 'Agent Plugins discovers immediate skills/ subdirectories. No agentSkills registration or icon is required by that format.',
+msTitle: 'App ZIP + manifest.json',
+msCode: `clear-writing.zip
+  manifest.json
+  color.png
+  outline.png
+  skills/
+    clear-writing/
+      SKILL.md
+
+// manifest.json (abbreviated)
+{
+  "manifestVersion": "1.31",
+  "id": "<app-guid>",
+  "agentSkills": [
+    { "folder": "skills/clear-writing" }
+  ]
+}`,
+msNote: 'The complete app manifest also contains its schema, package version, developer/legal metadata, names, descriptions and icon declarations.',
+takeaway: 'Same SKILL.md bytes. Different manifest, packaging and installation.',
+sources: [['GitHub skill discovery','https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#components'],['M365 skill packaging','https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development']]
+},
+mcp: {
+scenario: 'Both can connect to MCP, but a shared protocol does not mean a shared connector manifest or automatic authorization.',
+ghTitle: 'MCP configuration',
+ghCode: `my-plugin/
+  plugin.json
+  mcp.json
+
+// Agent Plugins uses root mcp.json.
+// CLI accepts these transports:
+//   stdio
+//   streamable-http
+//   sse
+//
+// A stdio server is a local process.`,
+ghNote: 'For Agent Plugins, mcp.json declares its own recognized schema version matching plugin.json. Legacy plugins use different configuration/discovery rules.',
+msTitle: 'Remote connector declaration',
+msCode: `// manifest.json (fragment)
+"agentConnectors": [{
+  "id": "existing-service",
+  "displayName": "Existing service",
+  "description": "Approved remote data access",
+  "toolSource": {
+    "remoteMcpServer": {
+      "mcpServerUrl":
+        "https://example.com/mcp"
+    }
+  }
+}]
+// Auth omitted for illustration, not deployment.`,
+msNote: 'Cowork requires HTTPS Streamable HTTP. Configure supported auth and consent separately. The guide says API-key auth is not yet available in Cowork even though the broader manifest vocabulary includes it.',
+takeaway: 'An existing authorized remote MCP may be reusable. A local stdio server is not an M365 deployment.',
+sources: [['CLI MCP transports','https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#components'],['M365 transport and auth','https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#step-3-add-a-connector-optional']]
+},
+agent: {
+scenario: 'An agent is a host-specific definition, not the portable unit. Share suitable instructions deliberately; do not copy manifests across.',
+ghTitle: 'Custom agent Markdown',
+ghCode: `my-plugin/
+  plugin.json
+  com.github.copilot/
+    agents/
+      writing-coach.agent.md
+
+# Agent Plugins 1.0 CLI-specific location.
+# Legacy plugins use other locations.`,
+ghNote: 'GitHub custom agents are a client-specific component. Their Markdown format is not the M365 declarative-agent schema.',
+msTitle: 'Declarative agent JSON',
+msCode: `writing-coach.zip
+  manifest.json
+  declarativeAgent.json
+  color.png
+  outline.png
+
+// declarativeAgent.json (minimal)
+{
+  "version": "v1.9",
+  "name": "Writing coach",
+  "description": "Revise supplied text.",
+  "instructions": "Preserve the supplied facts."
+}
+// App manifest references this agent file.`,
+msNote: 'The DA manifest is separate from the M365 app manifest. Version 1.9 can also reference up to eight agent_skills. Supported app components still vary by M365 experience.',
+takeaway: 'GitHub custom agent != M365 declarative agent. The shared skill can sit beneath either.',
+sources: [['GitHub client-specific agents','https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#components'],['M365 DA 1.9','https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/declarative-agent-manifest-1.9'],['Cowork component caveat','https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development#build-vs-publish']]
+},
+extension: {
+scenario: 'Our session counter intentionally demonstrates something that does not port as an M365 plugin component.',
+ghTitle: 'Executable Node.js module',
+ghCode: `// Our example uses the legacy CLI wrapper:
+{
+  "name": "session-counter",
+  "extensions": ".github/extensions/"
+}
+
+.github/extensions/
+  session-counter/
+    extension.mjs
+
+// Runs alongside the CLI session.
+// Can register tools and slash commands.`,
+ghNote: 'CLI extensions are experimental and run with the user\'s privileges. Do not put this legacy string-valued extensions field into an Agent Plugins 1.0 manifest; there it means namespaced metadata.',
+msTitle: 'No equivalent package slot',
+msCode: `manifest.json
+  agentSkills[]       // skills
+  agentConnectors[]   // remote connectors
+
+Not a port:
+  extensions: ".../extension.mjs"
+
+An executable GitHub CLI extension
+is not an M365 declarative agent
+or an MCP connector.`,
+msNote: 'Do not infer that M365 can never execute any skill script; that is a different runtime question. The unsupported assumption is loading the GitHub CLI extension process/API unchanged.',
+takeaway: 'Keep session-counter GitHub-only. Do not turn it into a hosted service just to claim parity.',
+sources: [['CLI extension runtime','https://docs.github.com/en/copilot/tutorials/create-an-extension'],['Legacy vs Agent Plugins fields','https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference#legacy-manifest-fields'],['M365 package components','https://learn.microsoft.com/en-us/copilot/cowork/cowork-plugin-development']]
+}
+};
+function selectExample(key) {
+  const e=examples[key];
+  for(const [id,value] of Object.entries({'scenario':e.scenario,'gh-title':e.ghTitle,'gh-code':e.ghCode,'gh-note':e.ghNote,'ms-title':e.msTitle,'ms-code':e.msCode,'ms-note':e.msNote,'takeaway':e.takeaway})) document.getElementById(id).textContent=value;
+  document.querySelectorAll('[data-example]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.example===key)));
+  const links=document.getElementById('scenario-sources');
+  links.replaceChildren();
+  e.sources.forEach(([label,url],i)=>{if(i)links.append(' | ');const a=document.createElement('a');a.textContent=label;a.href=url;links.append(a)});
+}
+document.querySelectorAll('[data-example]').forEach(b=>b.addEventListener('click',()=>selectExample(b.dataset.example)));
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function selectTab(tab) {
+  tabs.forEach(b=>{const selected=b===tab;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!selected});
+}
+tabs.forEach((tab,i)=>{
+  tab.addEventListener('click',()=>selectTab(tab));
+  tab.addEventListener('keydown',e=>{
+    let target;
+    if(e.key==='ArrowRight')target=tabs[(i+1)%tabs.length];
+    if(e.key==='ArrowLeft')target=tabs[(i+tabs.length-1)%tabs.length];
+    if(e.key==='Home')target=tabs[0];
+    if(e.key==='End')target=tabs[tabs.length-1];
+    if(target){e.preventDefault();selectTab(target);target.focus()}
+  });
+});
+selectExample('skill');
+</script>
+</body>
+</html>
